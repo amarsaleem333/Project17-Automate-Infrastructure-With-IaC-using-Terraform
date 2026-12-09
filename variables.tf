@@ -35,7 +35,7 @@ variable "keypair" {
 variable "master-username" {
   type        = string
   description = "RDS master username"
-     } 
+}
 
 variable "master-password" {
   type        = string

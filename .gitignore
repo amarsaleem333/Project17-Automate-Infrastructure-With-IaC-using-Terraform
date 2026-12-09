@@ -1,0 +1,19 @@
+# Terraform state & backups
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+crash.*.json
+
+# Local Terraform cache (keep .terraform.lock.hcl!)
+.terraform/
+
+# Secrets, tokens & keys
+*.tfvars
+!*.tfvars.example
+*token*
+*secret*
+*.pem
+*.key
+.env
+.env.*

@@ -1,8 +1,8 @@
 resource "aws_db_subnet_group" "acs-rds" {
-  count       = var.enable_pro_services ? 1 : 0
-  name        = "acs-rds"
-  subnet_ids  = [aws_subnet.private[2].id, aws_subnet.private[3].id]
-  tags        = merge(var.tags, { Name = "ACS-DB-Subnet-Group" })
+  count      = var.enable_pro_services ? 1 : 0
+  name       = "acs-rds"
+  subnet_ids = [aws_subnet.private[2].id, aws_subnet.private[3].id]
+  tags       = merge(var.tags, { Name = "ACS-DB-Subnet-Group" })
 }
 
 resource "aws_db_instance" "acs-rds" {
