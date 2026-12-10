@@ -1,66 +1,54 @@
-# Project 16: Automating AWS Infrastructure with Terraform
+# Project 17: Multi-Tier AWS Infrastructure with Terraform & LocalStack
 
-Welcome to **Project 16**! Building on manual AWS deployments, this project automates the provisioning of core AWS networking infrastructure—specifically a Virtual Private Cloud (VPC) and dynamic public subnets—using **Terraform (Infrastructure as Code)**.
+This project automates a multi-tier AWS network and application architecture using **Terraform** and tests it locally against a **LocalStack** Docker container on Windows.
 
----
+## Architecture & Configuration Files
 
-## 🏗️ Project Architecture & Components
+* `provider.tf` — Configures the AWS provider (and supporting providers) pointed at LocalStack (`http://localhost:4566`).
+* `variables.tf` — Declares input variables (`region`, `account_no`, `tags`, `name`, `ami`, `keypair`, `master-username`, `master-password`, `enable_pro_services`).
+* `vpc.tf` & `subnets.tf` — Defines the VPC, availability zones, and public/private subnets.
+* `security.tf` — Defines security groups (`ext-alb-sg`, `int-alb-sg`, `datalayer-sg`).
+* `cert.tf` — Configures Route 53 and ACM resources.
+* `alb.tf` — Defines External and Internal Application Load Balancers, target groups, listeners, and rules (conditionally toggled via `enable_pro_services`).
+* `efs.tf` — Defines KMS key/alias, EFS file system, mount targets, and access points (conditionally toggled via `enable_pro_services`).
+* `rds.tf` — Defines the RDS DB subnet group and database instance (conditionally toggled via `enable_pro_services`).
+* `terraform.tfvars` — Local variable overrides and non-committed sensitive inputs (excluded via `.gitignore`).
 
-This project implements best practices for writing clean, reusable, and dynamic Terraform code:
-* **AWS Provider:** Connects Terraform to your target AWS region (`eu-central-1`).
-* **VPC:** Custom isolated virtual network (`172.16.0.0/16`) with DNS support and hostnames enabled.
-* **Dynamic Public Subnets:** Uses AWS Data Sources (`aws_availability_zones`), list functions (`length`), and CIDR math algorithms (`cidrsubnet`) to automatically provision subnets across available zones without hardcoding.
-* **Separation of Concerns:** Configurations are split across modular files (`main.tf`, `variables.tf`, and `terraform.tfvars`).
+## LocalStack Community vs. Pro Handling
 
----
+LocalStack Community Edition does not support certain Pro-only APIs (such as `elbv2`, `efs`, and `rds`), which return `501 Not Implemented` errors or place resources into a `failed` state.
 
-## 📂 Project Directory Structure
+* The `enable_pro_services` boolean variable defaults to `false` so core networking and supported resources can be planned and applied locally without Pro-only blockers.
+* Resources gated behind `count = var.enable_pro_services ? 1 : 0` are skipped when `enable_pro_services = false`.
 
-Your `PBL` working directory is organized as follows:
+## Step-by-Step Local Workflow
 
-```text
-PBL/
-├── main.tf                 # Core resource declarations (VPC, Subnets, Data Sources)
-├── variables.tf            # Input variable declarations and defaults
-├── terraform.tfvars        # Actual environment variable values assigned for execution
-├── terraform.tfstate       # Tracks exact state of deployed cloud infrastructure
-└── terraform.tfstate.backup# Previous infrastructure state snapshot
-
-Prerequisites & Setup
-1- AWS CLI & Authentication: Configure programmatic access via terminal or AWS CLI (aws configure) using an IAM user with AdministratorAccess.
-
-2- Terraform CLI: Ensure Terraform is installed on your workstation.
-
-3 - AWS S3 Backend Bucket: (Optional/Recommended) Create a unique S3 bucket to manage remote state for upcoming projects (e.g., <yourname>-dev-terraform-bucket).
-
-Execution Guide
-
-1- Initialize Terraform (downloads required AWS provider plugins):
-
-Bash
+1. **Start LocalStack in Docker Desktop** and verify it is listening on `http://localhost:4566`.
+2. **Ensure `.gitignore` protects local secrets and state**, including `terraform.tfvars`, `.terraform/`, and `*.tfstate*`.
+3. **Initialize and upgrade providers:**
+   ```powershell
+   terraform init -upgrade
 
 
-terraform init
+1- Validate HCL syntax and variable references:
 
-2- Preview Changes (inspect the execution plan):
+PowerShell
 
-Bash
 
+terraform validate
+
+2- Preview changes:
+
+PowerShell
 
 terraform plan
 
-3- Apply Configuration (provision your AWS resources):
+3- Apply core resources to LocalStack:
 
-Bash
-
-
-terraform apply
-
-4- Cleanup / Destroy Resources (when finished testing in development):
-
-Bash
+PowerShell
 
 
-terraform destroy
+terraform apply --auto-approve
+
 
 
