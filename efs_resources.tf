@@ -17,14 +17,15 @@ resource "aws_efs_mount_target" "target-1" {
   count           = var.enable_pro_services ? 1 : 0
   file_system_id  = aws_efs_file_system.ACS-efs[0].id
   subnet_id       = aws_subnet.private[0].id
-  security_groups = [aws_security_group.datalayer-sg.id]
+  security_groups = [aws_security_group.rds.id]
 }
 
 resource "aws_efs_mount_target" "target-2" {
   count           = var.enable_pro_services ? 1 : 0
   file_system_id  = aws_efs_file_system.ACS-efs[0].id
   subnet_id       = aws_subnet.private[1].id
-  security_groups = [aws_security_group.datalayer-sg.id]
+  security_groups = [aws_security_group.rds.id]
+
 }
 
 # create efs access point for wordpress (wrapped, referencing [0])

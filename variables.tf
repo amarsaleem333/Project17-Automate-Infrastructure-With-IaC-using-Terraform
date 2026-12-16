@@ -1,72 +1,79 @@
-variable "aws_region" {
-  description = "AWS region"
+variable "region" {
   type        = string
   default     = "us-east-1"
+  description = "AWS / LocalStack region"
 }
 
 variable "project_name" {
-  description = "Project name prefix"
   type        = string
-  default     = "steghub-lab"
+  default     = "project17"
+  description = "Project prefix for resource names"
 }
 
 variable "vpc_cidr" {
-  description = "VPC CIDR block"
   type        = string
   default     = "10.0.0.0/16"
+  description = "CIDR block for the main VPC"
 }
 
 variable "public_subnet_cidrs" {
-  description = "Public subnet CIDRs"
   type        = list(string)
   default     = ["10.0.1.0/24", "10.0.2.0/24"]
+  description = "CIDR blocks for public subnets"
 }
 
 variable "private_subnet_cidrs" {
-  description = "Private subnet CIDRs"
   type        = list(string)
   default     = ["10.0.11.0/24", "10.0.12.0/24"]
+  description = "CIDR blocks for private subnets"
 }
 
 variable "enable_pro_services" {
-  description = "Enable LocalStack Pro/Ultimate resources (NAT Gateway, RDS, Route 53)"
   type        = bool
   default     = false
+  description = "Enable NAT Gateway, RDS, EFS, and conditional Route 53 records"
 }
 
 variable "enable_external_alb" {
-  description = "Enable external Application Load Balancer"
   type        = bool
   default     = true
+  description = "Enable external Application Load Balancer and HTTP listener"
 }
 
 variable "domain_name" {
-  description = "Optional Route 53 domain name"
   type        = string
   default     = ""
+  description = "Optional domain name for Route 53 alias record"
 }
 
 variable "route53_zone_id" {
-  description = "Optional Route 53 hosted zone ID"
   type        = string
   default     = ""
+  description = "Optional Route 53 hosted zone ID"
 }
 
 variable "db_name" {
-  description = "Database name"
   type        = string
   default     = "appdb"
+  description = "Database name for RDS instance"
 }
 
 variable "db_username" {
-  description = "Database admin username"
   type        = string
   default     = "admin"
+  sensitive   = true
+  description = "Database master username"
 }
 
 variable "db_password" {
-  description = "Database password (supply via TF_VAR_db_password)"
   type        = string
+  default     = "ChangeMe12345!"
   sensitive   = true
-  default     = "ChangeMeInEnv123!"
+  description = "Database master password"
+}
+
+variable "tags" {
+  type        = map(string)
+  default     = { Project = "Project17" }
+  description = "Common tags applied to resources"
 }
